@@ -1,123 +1,103 @@
-# Laravel Admin Starter Kit 🚀
+Laravel Laundry App (Multi-Branch)
+=================================
 
-Sebuah starter kit admin dashboard yang dibangun menggunakan **Laravel 12** untuk mempercepat proses pengembangan proyek Anda. Proyek ini dirancang dengan pendekatan yang jelas dan *straightforward*, sehingga mudah dipahami bahkan oleh developer yang baru memulai dengan Laravel.
+Aplikasi Laundry antar-jemput multi cabang berbasis Laravel. Mendukung manajemen cabang, pelanggan, kategori, produk (harga per cabang), order + item, pembayaran, kasir (POS ringan), driver dan penugasan pickup/delivery, serta RBAC (role & permission).
 
-Sangat cocok digunakan untuk berbagai kebutuhan, mulai dari proyek internal **kantor**, proyek **freelance**, **tugas akhir/skripsi**, hingga sebagai fondasi untuk proyek skala besar lainnya.
+Fitur Utama
+-----------
+- Multi Cabang: tabel `branches`, relasi ke pelanggan, produk (via pivot `product_branch`), order.
+- RBAC: Role, Permission, Menu, dan proteksi via Gate dinamis.
+- Master Data: Kategori, Produk (harga dasar + harga per cabang), Pelanggan.
+- Kasir (POS): Pencarian produk, kartu produk, keranjang, subtotal realtime, buat order.
+- Order: Nomor order, status (pending, processing, ready, delivered, cancelled), item, total.
+- Pembayaran: Multi pembayaran per order, Quick Pay, struk cetak (print-friendly).
+- Driver: Master driver per cabang, penugasan driver + jadwal pickup/delivery per order.
 
----
+Teknologi
+---------
+- PHP 8.3, Laravel 12
+- MySQL/MariaDB
+- Blade, Bootstrap (tema Mazer)
 
-## ✨ Fitur Utama
+Persiapan Lingkungan
+--------------------
+1) Clone / Extract project ke `C:\laragon\www\laundry_app` (atau lokasi pilihan).
+2) Salin `.env` dari `.env.example` dan set koneksi database:
 
-Modul-modul dasar yang paling sering dibutuhkan dalam pengembangan aplikasi sudah tersedia dan siap pakai:
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=laundry_app
+DB_USERNAME=your_mysql_user
+DB_PASSWORD=your_mysql_password
+```
 
-* **Manajemen Autentikasi**: Sistem login yang aman untuk melindungi halaman admin Anda.
-* **Manajemen Profil**: Halaman khusus bagi setiap pengguna untuk memperbarui data pribadi mereka (nama, username, email, dan password) dengan aman.
-* **Role-Based Access Control (RBAC) Lengkap**:
-    * **Manajemen Role**: Buat, baca, perbarui, dan hapus *role* (jabatan) dengan mudah melalui antarmuka.
-    * **Manajemen Permission**: Atur izin atau wewenang untuk setiap aksi (misalnya `product.create`, `user.delete`).
-    * **Hak Akses Dinamis**: Tetapkan *permission* dan akses menu yang spesifik untuk setiap *role*.
-    * **Relasi User-Role**: Setiap pengguna dapat diberi satu peran spesifik yang menentukan hak akses mereka di seluruh aplikasi.
-* **Manajemen Menu Dinamis**:
-    * Sidebar navigasi sepenuhnya dikontrol dari database.
-    * Mendukung hingga 2 level menu (menu induk dan sub-menu).
-    * Menu yang tampil akan otomatis menyesuaikan dengan hak akses *role* pengguna yang sedang login.
-* **Audit Trail (Jejak Audit)**:
-    * Komponen penting untuk melacak semua aktivitas di dalam sistem.
-    * Mencatat setiap aksi (Create, Update, Delete), lengkap dengan detail perubahan dan siapa yang melakukannya.
-* **Otorisasi via Laravel Gates**:
-    * Sistem izin diimplementasikan menggunakan `Gate` bawaan Laravel, yang terhubung langsung dengan *permission* di database.
-* **Querying Fleksibel**:
-    * Dibangun di atas **Eloquent ORM** Laravel, namun Anda tetap bisa menggunakan **Query Builder** jika dibutuhkan.
+3) Generate key (jika belum):
 
----
+```
+php artisan key:generate
+```
 
-## 🛠️ Teknologi yang Digunakan
+Instalasi & Seed Data
+---------------------
+1) Install dependency (jika pakai npm untuk asset sudah ter-compile di public/assets):
 
-* **Backend**: Laravel 12
-* **Frontend**: Mazer Admin Dashboard (Bootstrap 5)
-* **Interaktivitas**: Alpine.js (terintegrasi global)
+```
+composer install
+```
 
----
+2) Buat database `laundry_app` secara manual (via Laragon/PhpMyAdmin) lalu jalankan migrasi + seeder:
 
-## 🚀 Panduan Instalasi
+```
+php artisan migrate --seed
+```
 
-Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan lokal Anda.
+Seeder akan membuat: role, permission, menu, user, cabang contoh, kategori, produk (beserta harga per cabang), driver contoh.
 
-1.  **Clone Repositori**
-    ```bash
-    git clone https://github.com/rakahikmah/laravel-starter-kit
-    cd nama-folder-proyek
-    ```
+Login & Set Cabang User
+-----------------------
+1) Login via `/login` menggunakan akun dari seeder `UserSeeder` (lihat file untuk kredensial, atau buat user baru).
+2) Buka menu Profile → pilih Cabang → Simpan. Ini mengisi `users.branch_id` agar fitur cabang berjalan.
 
-2.  **Instal Dependensi Composer**
-    ```bash
-    composer install
-    ```
+Menjalankan Aplikasi
+--------------------
+- Dev server (Laragon): akses `http://laundry_app.test` (atau domain lokal Anda).
+- Atau built-in server:
 
-3.  **Setup File `.env`**
-    Salin file `.env.example`, lalu *generate* kunci aplikasi.
-    ```bash
-    cp .env.example .env
-    php artisan key:generate
-    ```
-    Setelah itu, buka file `.env` dan sesuaikan konfigurasi database Anda (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+```
+php artisan serve
+```
 
-4.  **Setup Database**
-    *  Impor file `laravel_starter_kit.sql` yang sudah disediakan ke dalam *database manager* Anda (misalnya phpMyAdmin atau DBeaver atau lainnya).
+Alur Utama
+----------
+- Kasir: menu Kasir → cari pelanggan → Order Baru → pilih produk, tambah ke keranjang → Buat Order.
+- Orders: lihat daftar order, detail order (items, pembayaran, status), Quick Pay, Print Struk, penugasan driver.
+- Master: kelola Cabang, Pelanggan, Kategori, Produk (beserta harga per cabang di form produk).
 
+Izin & Menu
+-----------
+- Gate dibangkitkan dari record Permission secara dinamis (lihat `AuthServiceProvider`).
+- Admin (role `admin`) mendapatkan semua izin via `Gate::before`.
+- Jika role non-admin, pastikan permission berikut ada: `order.view`, `order.create`, `order.edit`, dsb. Seeder telah menyiapkan default.
 
-5.  **Jalankan Aplikasi**
-    Gunakan `php artisan serve` atau *virtual host* dari Laragon, XAMPP, atau Docker.
-    ```bash
-    php artisan serve
-    ```
-    Aplikasi Anda akan berjalan di `http://127.0.0.1:8000`.
+Struktur Tabel Baru (utama)
+---------------------------
+- branches, customers (fk branch), categories, products (fk category), product_branch (harga per cabang),
+  orders (fk branch, customer, user, driver), order_items, payments, drivers, users.branch_id.
 
----
+Cetak Struk
+-----------
+- Halaman print: `orders/{order}/print` (auto membuka dialog print). Akses dari halaman detail order.
 
-## 🔑 Akun Default
+Troubleshooting
+---------------
+- Tidak bisa akses Create Order dan kembali ke index: pastikan user sudah memiliki `branch_id` (set dari Profile) dan role/permission memadai. Cek flash error merah di halaman order.
+- Harga cabang tidak muncul: pastikan relasi produk-ke-cabang terisi (terisi oleh `ProductSeeder` atau edit produk dan set harga per cabang).
+- Error migrasi: pastikan database ada dan kredensial `.env` benar.
 
-Setelah instalasi selesai, Anda bisa login menggunakan akun admin bawaan:
-* **Email**: `admin@gmail.com`
-* **Password**: `password`
-
----
-
-## 📸 Tampilan Aplikasi
+Lisensi
+-------
+Proyek ini untuk keperluan pengembangan internal. Sesuaikan lisensi sesuai kebutuhan Anda.
 
 
-![Tampilan 1](docs/Lampiran-1.png) 
-![Tampilan 2](docs/Lampiran-2.png)
-![Tampilan 3](docs/Lampiran-3.png)
-![Tampilan 4](docs/Lampiran-4.png)
-![Tampilan 5](docs/Lampiran-5.png)
-![Tampilan 6](docs/Lampiran-6.png)
----
-
-## 💡 Eksplorasi & Pengembangan Lanjutan
-
-Starter kit ini adalah fondasi yang kokoh. Anda sangat dianjurkan untuk mengeksplorasi dan mengembangkannya lebih jauh dengan teknologi lain seperti:
-* jQuery
-* Livewire
-* Inertia.js dengan Vue atau React
-
----
-
-## 🙏 Ucapan Terima Kasih
-
-Tampilan admin dashboard ini menggunakan *template open-source* **Mazer** yang luar biasa. Terima kasih kepada **Ahmad Saugi** atas karyanya.
-* **Repositori Mazer**: [https://github.com/zuramai/mazer](https://github.com/zuramai/mazer)
-* **Dokumentasi**: [https://zuramai.github.io/mazer/](https://zuramai.github.io/mazer/)
-
----
-
-## 📬 Kontak
-
-Semoga *starter kit* ini bisa membantu Anda. Jika ada pertanyaan atau masukan, boleh langsung hubungi saya aja
-* **Email**: [rakahikmah46@gmail.com](mailto:rakahikmah46@gmail.com)
-* **LinkedIn**: [https://www.linkedin.com/in/rakahikmahramadhan/](https://www.linkedin.com/in/rakahikmahramadhan/)
-
----
-
-## 📄 Lisensi
-Copyright © 2025 **Raka Hikmah Ramadhan**. Proyek ini dilisensikan di bawah [MIT License](LICENSE.md).
